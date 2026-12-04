@@ -23253,6 +23253,929 @@
           "EmergencyAdmin"
         ]
       }
+    },
+    "/privacy/retention-policies": {
+      "get": {
+        "operationId": "privacyRetentionPoliciesList",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List the org retention policies",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List the org retention policies",
+        "tags": [
+          "Privacy"
+        ]
+      },
+      "post": {
+        "operationId": "privacyRetentionPoliciesUpsert",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertRetentionPolicyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Create or replace the retention policy for one record category",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR\n\nUnknown record category — code: n/a"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create or replace the retention policy for one record category",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/privacy/retention-policies/{id}": {
+      "patch": {
+        "operationId": "privacyRetentionPoliciesUpdate",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRetentionPolicyDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update a retention policy",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND\n\nRetention policy not found — code: n/a"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a retention policy",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/privacy/retention/run": {
+      "post": {
+        "description": "Applies the enabled retention policies to records whose window has elapsed. A patient under an active legal hold is skipped, a REVIEW policy changes nothing, and financial/audit categories are reported only. Returns a per-category report of what changed, what was held, and what still needs a decision.",
+        "operationId": "privacyRetentionRun",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Run the retention sweep (anonymize/archive expired records)",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Run the retention sweep (anonymize/archive expired records)",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/privacy/patients/{id}/anonymize": {
+      "post": {
+        "description": "Replaces the patient's direct identifiers with a stable, non-reversible subject key and archives the record. A patient under an active legal hold is refused with 409 LEGAL_HOLD_ACTIVE.",
+        "operationId": "privacyPatientAnonymize",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Anonymize one patient record (data-subject erasure)",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND\n\nPatient not found — code: n/a"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT\n\nAn active legal hold covers this patient — code: n/a"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Anonymize one patient record (data-subject erasure)",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/privacy/legal-holds": {
+      "get": {
+        "operationId": "privacyLegalHoldsList",
+        "parameters": [
+          {
+            "name": "patientId",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "activeOnly",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List legal holds",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List legal holds",
+        "tags": [
+          "Privacy"
+        ]
+      },
+      "post": {
+        "description": "A legal hold makes the patient's record ineligible for automated deletion or anonymization. A patient may have only one active hold; a second attempt is refused rather than stacked.",
+        "operationId": "privacyLegalHoldsPlace",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlaceLegalHoldDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Place a legal hold on a patient",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND\n\nPatient not found — code: n/a"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT\n\nAn active legal hold already covers this patient — code: n/a"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Place a legal hold on a patient",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/privacy/legal-holds/{id}/release": {
+      "post": {
+        "operationId": "privacyLegalHoldsRelease",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReleaseLegalHoldDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Release a legal hold",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND\n\nLegal hold not found — code: n/a"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT\n\nThe hold was already released — code: n/a"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Release a legal hold",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/privacy/data-exports": {
+      "post": {
+        "description": "Records the request and returns immediately. The artifact is built in the background and is downloadable for 24 hours once it is READY.",
+        "operationId": "privacyDataExportsRequest",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestDataExportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Request a data-subject export (asynchronous; poll for READY)",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND\n\nPatient not found — code: n/a"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Request a data-subject export (asynchronous; poll for READY)",
+        "tags": [
+          "Privacy"
+        ]
+      },
+      "get": {
+        "operationId": "privacyDataExportsList",
+        "parameters": [
+          {
+            "name": "status",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List data exports",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List data exports",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/privacy/data-exports/{id}": {
+      "get": {
+        "operationId": "privacyDataExportsGet",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Get one data export and its status",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND\n\nData export not found — code: n/a"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get one data export and its status",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/privacy/data-exports/{id}/download": {
+      "get": {
+        "operationId": "privacyDataExportsDownload",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Download the export artifact as a stream before expiry",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND\n\nData export not found — code: n/a"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT\n\nThe export is still being generated, or failed — code: n/a"
+          },
+          "410": {
+            "description": "The export has expired — code: n/a"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Download the export artifact as a stream before expiry",
+        "tags": [
+          "Privacy"
+        ]
+      }
+    },
+    "/sync": {
+      "get": {
+        "description": "Returns change-log rows after the given cursor, filtered to the caller's effective permissions and (optionally) named resource types. Echoes the cursor when nothing changed so a poll does not reset to history.",
+        "operationId": "syncPull",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Pull changes since a cursor (permission- and resource-filtered)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SyncPageResponseDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR\n\nMalformed cursor or unknown resource (INVALID_SYNC_CURSOR / VALIDATION_ERROR) — code: n/a"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Pull changes since a cursor (permission- and resource-filtered)",
+        "tags": [
+          "Sync"
+        ]
+      }
+    },
+    "/admin/jobs": {
+      "get": {
+        "operationId": "adminJobsList",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List failed background jobs (outbox dead letters and failed queue jobs)",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR\n\nUnknown source or status filter — code: n/a"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List failed background jobs (outbox dead letters and failed queue jobs)",
+        "tags": [
+          "AdminJobs"
+        ]
+      }
+    },
+    "/admin/jobs/outbox/{id}/requeue": {
+      "post": {
+        "description": "The event goes back to PENDING with its attempt counter reset, so the next drain dispatches it again. Safe by construction: every consumer is idempotent on the source event id.",
+        "operationId": "adminJobsOutboxRequeue",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Requeue a dead outbox event",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND\n\nJob not found — code: n/a"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT\n\nThe job is not dead or failed — code: n/a"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Requeue a dead outbox event",
+        "tags": [
+          "AdminJobs"
+        ]
+      }
+    },
+    "/admin/jobs/outbox/{id}/discard": {
+      "post": {
+        "description": "The row is kept and marked DISCARDED rather than deleted: the fact that an event could not be delivered stays on the record.",
+        "operationId": "adminJobsOutboxDiscard",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Discard a dead outbox event",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND\n\nJob not found — code: n/a"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT\n\nThe job is not dead or failed — code: n/a"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Discard a dead outbox event",
+        "tags": [
+          "AdminJobs"
+        ]
+      }
+    },
+    "/admin/jobs/queue/{queue}/requeue": {
+      "post": {
+        "operationId": "adminJobsQueueRequeue",
+        "parameters": [
+          {
+            "name": "queue",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueueJobActionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Requeue a failed queue job",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR\n\nUnknown queue — code: n/a"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND\n\nJob not found — code: n/a"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Requeue a failed queue job",
+        "tags": [
+          "AdminJobs"
+        ]
+      }
+    },
+    "/admin/jobs/queue/{queue}/discard": {
+      "post": {
+        "operationId": "adminJobsQueueDiscard",
+        "parameters": [
+          {
+            "name": "queue",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueueJobActionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Discard a failed queue job",
+            "content": {
+              "application/json": {}
+            }
+          },
+          "400": {
+            "description": "Request validation failed — code: VALIDATION_ERROR\n\nUnknown queue — code: n/a"
+          },
+          "401": {
+            "description": "Missing or invalid credentials — code: UNAUTHORIZED"
+          },
+          "403": {
+            "description": "Insufficient permissions — code: PERMISSION_DENIED"
+          },
+          "404": {
+            "description": "Resource not found — code: RESOURCE_NOT_FOUND\n\nJob not found — code: n/a"
+          },
+          "409": {
+            "description": "Conflict — code: CONFLICT"
+          },
+          "429": {
+            "description": "Too many requests — code: RATE_LIMITED"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Discard a failed queue job",
+        "tags": [
+          "AdminJobs"
+        ]
+      }
     }
   },
   "info": {
@@ -23504,7 +24427,8 @@
           "organizationId": {
             "description": "The organization the user belongs to (multi-tenant login)",
             "type": "string",
-            "format": "uuid"
+            "minLength": 1,
+            "maxLength": 128
           },
           "email": {
             "description": "User email",
@@ -23616,7 +24540,8 @@
           "organizationId": {
             "description": "The organization the user belongs to (multi-tenant login)",
             "type": "string",
-            "format": "uuid"
+            "minLength": 1,
+            "maxLength": 128
           },
           "email": {
             "type": "string",
@@ -38821,6 +39746,137 @@
         "required": [
           "title",
           "message"
+        ]
+      },
+      "UpsertRetentionPolicyDto": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "patient",
+              "encounter",
+              "appointment",
+              "clinical_note",
+              "lab_result",
+              "radiology_report",
+              "invoice",
+              "audit_log"
+            ]
+          },
+          "retentionDays": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 3650,
+            "exclusiveMaximum": false
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "ARCHIVE",
+              "ANONYMIZE",
+              "REVIEW"
+            ],
+            "default": "REVIEW"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "category",
+          "retentionDays"
+        ]
+      },
+      "UpdateRetentionPolicyDto": {
+        "type": "object",
+        "properties": {
+          "retentionDays": {
+            "type": "integer",
+            "minimum": 1,
+            "exclusiveMinimum": false,
+            "maximum": 3650,
+            "exclusiveMaximum": false
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "ARCHIVE",
+              "ANONYMIZE",
+              "REVIEW"
+            ]
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PlaceLegalHoldDto": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "patientId",
+          "reason"
+        ]
+      },
+      "ReleaseLegalHoldDto": {
+        "type": "object",
+        "properties": {
+          "releaseReason": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "releaseReason"
+        ]
+      },
+      "RequestDataExportDto": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "format": {
+            "type": "string",
+            "enum": [
+              "JSON"
+            ],
+            "default": "JSON"
+          }
+        }
+      },
+      "SyncPageResponseDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "QueueJobActionDto": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "jobId"
         ]
       }
     }
