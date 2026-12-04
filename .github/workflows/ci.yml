@@ -9,16 +9,21 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   gate:
     name: Lint / typecheck / boundaries / unit / build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          # Testcontainers 12 ships undici 8 (engines: >=22.19), which needs
+          # worker_threads.markAsUncloneable. Node 20 fails in e2e globalSetup.
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npx prisma generate
@@ -34,10 +39,10 @@ jobs:
     timeout-minutes: 30
     needs: gate
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npx prisma generate

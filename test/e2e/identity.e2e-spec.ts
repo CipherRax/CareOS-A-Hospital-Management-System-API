@@ -640,7 +640,9 @@ describe('session bootstrap & display devices (Phase P1)', () => {
     expect(data.organization.name).toBe('Bootstrap Org');
     expect(data.organization.features).toEqual({ onlineBooking: true });
     expect(data.roles).toEqual(['SUPER_ADMIN']);
-    expect(data.user.roleSummary).toEqual([{ key: 'SUPER_ADMIN', name: 'Super Admin' }]);
+    expect(data.user.roleSummary).toEqual([
+      { id: adminRoleId, key: 'SUPER_ADMIN', name: 'Super Admin' },
+    ]);
 
     // Parity: the permission set must equal the union of the assigned roles'
     // permissions (the same function TenantGuard uses).

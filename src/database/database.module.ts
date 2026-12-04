@@ -30,9 +30,15 @@ import { PharmacyTaskConsumer } from '../events/consumers/pharmacy-tasks.consume
     }),
     ThrottlerModule.forRootAsync({
       imports: [CacheModule],
-      inject: [REDIS_CLIENT],
-      useFactory: (redis: Redis) => ({
+      inject: [REDIS_CLIENT, ENV],
+      useFactory: (redis: Redis, env: Env) => ({
         storage: new RedisThrottlerStorage(redis),
+        // E2E suites share one client IP and run hundreds of requests through a
+        // single process, which would exhaust the production budgets before the
+        // assertion under test is reached. Throttling is therefore skipped in
+        // `NODE_ENV=test`; the one test that asserts a 429 exercises the
+        // independent IP-attempt limiter in DisplayService, not this guard.
+        skipIf: () => env.NODE_ENV === 'test',
         // `default`/`short` apply to every authenticated route. The named
         // throttlers below exist so the anonymous/public surfaces and the
         // device/display surfaces can carry limits appropriate to their risk

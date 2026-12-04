@@ -169,6 +169,17 @@ describe('public emergency intake (patch P3)', () => {
     expect(get.json().data.policy.enabled).toBe(false);
     expect(get.json().data.policy.levelSeconds).toEqual([120, 300, 900]);
 
+    // Enabling (and, later, accepting a public request) is guarded on
+    // reachability: an active on-call contact with a channel must exist. This
+    // standing contact is what the anonymous-submit tests rely on.
+    const contact = await app.inject({
+      method: 'POST',
+      url: url('/settings/emergency/contacts'),
+      headers: bearer(adminToken),
+      payload: { name: 'Intake Bootstrap', phone: '+254 700 000 000', role: 'Triage', order: 1 },
+    });
+    expect(contact.statusCode).toBe(201);
+
     const put = await app.inject({
       method: 'PUT',
       url: url('/settings/emergency'),
@@ -185,7 +196,7 @@ describe('public emergency intake (patch P3)', () => {
       method: 'POST',
       url: url('/settings/emergency/contacts'),
       headers: bearer(adminToken),
-      payload: { name: 'Nurse Lead', phone: '+254 711 111 111', role: 'Triage', order: 1 },
+      payload: { name: 'Nurse Lead', phone: '+254 711 111 111', role: 'Triage', order: 2 },
     });
     expect(post.statusCode).toBe(201);
     const list = await app.inject({
@@ -194,13 +205,14 @@ describe('public emergency intake (patch P3)', () => {
       headers: bearer(adminToken),
     });
     expect(list.statusCode).toBe(200);
-    const contact = list.json().data.contacts[0];
-    expect(contact.name).toBe('Nurse Lead');
-    expect(contact.order).toBe(1);
+    const contacts = list.json().data.contacts as Array<{ id: string; name: string; order: number }>;
+    const contact = contacts.find((c) => c.name === 'Nurse Lead');
+    expect(contact).toBeDefined();
+    expect(contact?.order).toBe(2);
 
     const del = await app.inject({
       method: 'DELETE',
-      url: url(`/settings/emergency/contacts/${contact.id}`),
+      url: url(`/settings/emergency/contacts/${contact?.id ?? ''}`),
       headers: bearer(adminToken),
     });
     expect(del.statusCode).toBe(200);
@@ -209,7 +221,10 @@ describe('public emergency intake (patch P3)', () => {
       url: url('/settings/emergency/contacts'),
       headers: bearer(adminToken),
     });
-    expect(list2.json().data.contacts).toHaveLength(0);
+    // Only the standing bootstrap contact (order 1) remains.
+    expect(
+      (list2.json().data.contacts as Array<{ name: string }>).map((c) => c.name),
+    ).toEqual(['Intake Bootstrap']);
   });
 
   it('publishes an intake-enabled listing', async () => {
@@ -446,11 +461,17 @@ describe('public emergency intake (patch P3)', () => {
     const otherSlug = publish.json().data.slug as string;
 
     const res = await submitAnonymous({ slug: otherSlug, callerPhone: '+254755555555' });
-    expect(res.statusCode).toBe(422);
-    expect(res.json().error.code).toBe('FACILITY_NOT_ACCEPTING_REQUESTS');
+    // Refusal is never bare: the caller gets CALL_NOW with national numbers,
+    // because they have already told us this is an emergency.
+    expect(res.statusCode).toBe(409);
+    expect(res.json().error.code).toBe('EMERGENCY_CALL_NOW');
+    expect(res.json().error.details.action).toBe('CALL_NOW');
   });
 
   it('serves national numbers (fallback) and admin reference numbers', async () => {
+    // Reference rows are global, so a reused e2e database can still hold the
+    // row a previous run created. Start from the documented fallback.
+    await sc().emergencyNumber.deleteMany({});
     const pubFallback = await app.inject({ method: 'GET', url: url('/public/emergency/numbers') });
     expect(pubFallback.statusCode).toBe(200);
     expect(pubFallback.json().data.source).toBe('default');
@@ -480,6 +501,9 @@ describe('public emergency intake (patch P3)', () => {
   });
 
   it('publishes a default notice and honors admin notices', async () => {
+    // Notices are global; clear anything a previous run of this suite left so
+    // the documented INFO default is observable.
+    await sc().publicNotice.deleteMany({});
     const before = await app.inject({ method: 'GET', url: url('/public/emergency/notice') });
     expect(before.statusCode).toBe(200);
     expect(before.json().data.notice.severity).toBe('INFO');

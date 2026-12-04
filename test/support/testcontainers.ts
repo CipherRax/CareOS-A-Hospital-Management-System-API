@@ -33,9 +33,47 @@ export interface E2EDependencies {
   webhook: WebhookRecorder | null;
 }
 
+/**
+ * Applies the Prisma schema to the e2e database. Runs for both containerised
+ * and external databases so an `E2E_DATABASE_URL` target is usable as-is.
+ */
+function applyMigrations(databaseUrl: string): void {
+  const migrate = spawnSync(
+    process.execPath,
+    [
+      require.resolve('prisma/build/index.js'),
+      'migrate',
+      'deploy',
+      '--schema',
+      join(__dirname, '..', '..', 'prisma', 'schema.prisma'),
+    ],
+    {
+      env: {
+        ...process.env,
+        DATABASE_URL: databaseUrl,
+        DATABASE_DIRECT_URL: databaseUrl,
+        CHECKPOINT_DISABLE: '1',
+      },
+      encoding: 'utf8',
+    },
+  );
+  if (migrate.status !== 0) {
+    throw new Error(
+      `prisma migrate deploy failed in e2e global setup\nSTDOUT:\n${migrate.stdout}\nSTDERR:\n${migrate.stderr}`,
+    );
+  }
+}
+
 function writeEnvFile(env: Record<string, string | number>): void {
   mkdirSync(join(__dirname, '..'), { recursive: true });
-  writeFileSync(E2E_ENV_FILE, JSON.stringify(env, null, 2));
+  // All e2e suites share one database, so by the time the scheduler spec runs
+  // there are more organizations than the production batch size (50). A single
+  // sweep must cover every organization for that test's per-record assertions;
+  // the cursor/wrap behaviour is unchanged, just not reached.
+  writeFileSync(
+    E2E_ENV_FILE,
+    JSON.stringify({ ...env, SCHEDULER_ORG_BATCH: 10_000 }, null, 2),
+  );
 }
 
 /**
@@ -53,6 +91,9 @@ export async function startDependencies(): Promise<E2EDependencies> {
 
   const externalDatabaseUrl = process.env.E2E_DATABASE_URL;
   if (externalDatabaseUrl) {
+    // Reusing an external database still needs the schema, otherwise every
+    // suite fails on the first query. Migrations are idempotent.
+    applyMigrations(externalDatabaseUrl);
     writeEnvFile(
       withWebhookEnv(
         withS3Env(
@@ -82,30 +123,7 @@ export async function startDependencies(): Promise<E2EDependencies> {
   const databaseUrl = postgres.getConnectionUri();
   const directUrl = databaseUrl;
 
-  const migrate = spawnSync(
-    process.execPath,
-    [
-      require.resolve('prisma/build/index.js'),
-      'migrate',
-      'deploy',
-      '--schema',
-      join(__dirname, '..', '..', 'prisma', 'schema.prisma'),
-    ],
-    {
-      env: {
-        ...process.env,
-        DATABASE_URL: databaseUrl,
-        DATABASE_DIRECT_URL: directUrl,
-        CHECKPOINT_DISABLE: '1',
-      },
-      encoding: 'utf8',
-    },
-  );
-  if (migrate.status !== 0) {
-    throw new Error(
-      `prisma migrate deploy failed in e2e global setup\nSTDOUT:\n${migrate.stdout}\nSTDERR:\n${migrate.stderr}`,
-    );
-  }
+  applyMigrations(databaseUrl);
 
   writeEnvFile(
     withWebhookEnv(

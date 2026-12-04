@@ -57,10 +57,11 @@ describe('time-based scheduler (patch P5)', () => {
             aggregateId: eventId,
             payload: { probe: true },
             status: 'PENDING',
-            // The claim orders by occurredAt ASC in batches of 100, and earlier
-            // suites share this database, so age the probe to make it claimable
-            // on the first pass instead of racing a large backlog.
-            occurredAt: new Date(Date.now() - 120_000),
+            // The claim orders by occurredAt ASC in batches, and earlier suites
+            // share this database. Back-date the probe to the epoch so it is
+            // unambiguously the oldest row and is claimed on the first pass,
+            // regardless of how large the backlog from earlier suites is.
+            occurredAt: new Date(0),
           },
         });
 
