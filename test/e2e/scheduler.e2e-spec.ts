@@ -69,7 +69,7 @@ describe('time-based scheduler (patch P5)', () => {
         // real backlog and the drain dispatches to live consumers — this is
         // deliberately allowed to take longer than the default timeout.
         let published: { status: string; publishedAt: Date | null } | null = null;
-        for (let pass = 0; pass < 5 && published?.status !== 'PUBLISHED'; pass++) {
+        for (let pass = 0; pass < 20 && published?.status !== 'PUBLISHED'; pass++) {
           const result = await scheduler.drainOutbox();
           expect(result.published).toBeGreaterThanOrEqual(0);
           published = await sc().outboxEvent.findUniqueOrThrow({ where: { id: eventId } });

@@ -85,7 +85,13 @@ export async function createTestApp(
   app.useGlobalPipes(new ZodValidationPipe());
 
   app.setGlobalPrefix(env.API_PREFIX, {
-    exclude: ['health/(.*)', 'health', env.METRICS_ENABLED ? env.METRICS_PATH : ''],
+    // Keep the array free of empty strings: an empty exclude entry alters the
+    // prefix matcher and can strip the CLS middleware from health routes.
+    exclude: [
+      'health/(.*)',
+      'health',
+      ...(env.METRICS_ENABLED ? [env.METRICS_PATH] : []),
+    ],
   });
 
   await app.init();

@@ -34,7 +34,14 @@ export async function bootstrap(): Promise<void> {
 
   // --- versioned prefix; health + metrics stay at root ---
   app.setGlobalPrefix(env.API_PREFIX, {
-    exclude: ['health/(.*)', 'health', env.METRICS_ENABLED ? env.METRICS_PATH : ''],
+    // An empty string in `exclude` is not a no-op: it changes how Nest matches
+    // the prefix and can leave unprefixed routes without the CLS middleware.
+    // Only include the metrics path when metrics are actually mounted.
+    exclude: [
+      'health/(.*)',
+      'health',
+      ...(env.METRICS_ENABLED ? [env.METRICS_PATH] : []),
+    ],
   });
 
   // --- OpenAPI (Swagger) ---
